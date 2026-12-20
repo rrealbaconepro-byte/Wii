@@ -29,17 +29,13 @@ const server = http.createServer((req, res) => {
 
     const filePath = path.resolve(ROOT, "." + urlPath);
 
-    if (!filePath.startsWith(ROOT + path.sep) && filePath !== ROOT) {
-        res.writeHead(403);
-        return res.end("Forbidden");
+    if (!filePath.startsWith(ROOT + path.sep)) {
+        return redirectNotFound(res);
     }
 
     fs.readFile(filePath, (err, data) => {
         if (err) {
-            res.writeHead(404, {
-                "Content-Type": "text/plain"
-            });
-            return res.end("404 - File Not Found");
+            return redirectNotFound(res);
         }
 
         res.writeHead(200, {
@@ -51,6 +47,13 @@ const server = http.createServer((req, res) => {
         res.end(data);
     });
 });
+
+function redirectNotFound(res) {
+    res.writeHead(302, {
+        "Location": "/NotFound.html"
+    });
+    res.end();
+}
 
 server.listen(PORT, "0.0.0.0", () => {
     console.log(`HTTP server running on port ${PORT}`);
